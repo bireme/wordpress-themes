@@ -5,10 +5,7 @@ defined('ABSPATH') || exit;
 function memorial_sitemap_copy($key) {
     $copy = array(
         'intro' => array('Encontre seu caminho pelo Memorial', 'Encuentre su camino por el Memorial', 'Find your way around the Memorial'),
-        'search' => array('Buscar páginas e seções no mapa', 'Buscar páginas y secciones en el mapa', 'Search pages and sections in the sitemap'),
-        'clear' => array('Limpar', 'Borrar', 'Clear'),
-        'guidance' => array('Consulte a estrutura do portal ou busque diretamente pela página que deseja acessar.', 'Consulte la estructura del portal o busque directamente la página a la que desea acceder.', 'Browse the portal structure or search directly for the page you want to visit.'),
-        'placeholder' => array('Buscar páginas e seções...', 'Buscar páginas y secciones...', 'Search pages and sections...'),
+        'guidance' => array('Consulte a estrutura do portal para encontrar a página que deseja acessar.', 'Consulte la estructura del portal para encontrar la página a la que desea acceder.', 'Browse the portal structure to find the page you want to visit.'),
         'learn' => array('Conheça o Memorial', 'Conozca el Memorial', 'Learn about the Memorial'),
         'summary' => array(
             'O Memorial acolhe, preserva e dá acesso a registros da pandemia de COVID-19 e seus desdobramentos, reconhecendo a memória coletiva como fonte de aprendizado, justiça e cidadania.',
@@ -16,8 +13,6 @@ function memorial_sitemap_copy($key) {
             'The Memorial collects, preserves and provides access to records of the COVID-19 pandemic and its aftermath. It recognizes collective memory as a source of learning, justice and civic participation.'
         ),
         'navigation' => array('Navegação do portal', 'Navegación del portal', 'Explore the portal'),
-        'empty' => array('Nenhuma página ou seção encontrada.', 'No se encontraron páginas ni secciones.', 'No pages or sections found.'),
-        'found' => array('Resultados da busca atualizados.', 'Resultados de búsqueda actualizados.', 'Search results updated.'),
         'about' => array('Sobre o Memorial', 'Acerca del Memorial', 'About the Memorial'),
         'help' => array('Precisa de ajuda?', '¿Necesita ayuda?', 'Need help?'),
         'contact' => array('Entre em contato com a equipe do Memorial.', 'Póngase en contacto con el equipo del Memorial.', 'Contact the Memorial team.'),
@@ -30,9 +25,7 @@ function memorial_sitemap_copy($key) {
 
 function memorial_sitemap_icon($type) {
     $paths = array(
-        'close' => 'm4 4 8 8m0-8-8 8',
         'arrow' => 'm4 12 8-8M6 4h6v6',
-        'search' => 'M11 11l3 3M12 7a5 5 0 1 1-10 0 5 5 0 0 1 10 0Z',
     );
     printf('<svg class="sitemap-icon" aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="%s"/></svg>', esc_attr($paths[$type]));
 }

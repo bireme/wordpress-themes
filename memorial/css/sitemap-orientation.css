@@ -252,3 +252,6 @@
     border-radius: 6px;
     margin-bottom: .8rem;
 }
+#main_container .sitemap-intro p {
+    margin-block-end: 0;
+}
