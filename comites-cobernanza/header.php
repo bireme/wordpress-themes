@@ -15,7 +15,7 @@
 	<div class="container">
 		<div class="row">
 			<div class="col-md-6">
-				<a href="<?php echo get_option('siteurl'); ?>/<?php echo $language=='es'?'':$language; ?>"><img src="<?php bloginfo('template_directory'); ?>/img/logo-<?php echo $language; ?>.png" alt="" id="logo"></a>
+				<a href="<?php echo esc_url(get_option('siteurl') . '/' . ($language == 'es' ? '' : sanitize_key($language))); ?>"><img src="<?php echo esc_url(get_template_directory_uri() . '/img/logo-' . sanitize_key($language) . '.png'); ?>" alt="<?php echo esc_attr(get_bloginfo('name')); ?>" id="logo"></a>
 			</div>
 			<div class="col-md-6">
 				<div id="lang">
