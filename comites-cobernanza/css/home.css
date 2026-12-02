@@ -234,6 +234,14 @@
 .hn-noticia h3 { font-size: 18px; line-height: 1.15; }
 .hn-noticia h3 a { color: var(--hn-navy); }
 .hn-noticia-seta { align-self: flex-end; margin-top: auto; padding-top: 8px; }
+.hn-noticia-seta svg { display: block; overflow: visible; }
+/* Seta das notícias: círculo branco com borda e seta laranja; no hover inverte (fundo laranja, seta branca) */
+.hn-seta-circulo { fill: #fff; stroke: var(--hn-orange); transition: fill .3s ease; }
+.hn-seta-flecha { stroke: var(--hn-orange); transition: stroke .3s ease; }
+.hn-noticia-seta:hover .hn-seta-circulo,
+.hn-noticia-seta:focus-visible .hn-seta-circulo { fill: var(--hn-orange); }
+.hn-noticia-seta:hover .hn-seta-flecha,
+.hn-noticia-seta:focus-visible .hn-seta-flecha { stroke: #fff; }
 
 /* Responsivo */
 @media (max-width: 1199.98px) {

@@ -27,16 +27,6 @@ $comites = [
 	],
 ];
 
-// Documentos: o campo é um WYSIWYG com um link por parágrafo.
-$documentos = [];
-if (preg_match_all('#<a\s[^>]*href="([^"]+)"[^>]*>(.*?)</a>#is', (string) get_field('documentos_de_referencia'), $m, PREG_SET_ORDER)) {
-	foreach ($m as $a) {
-		$documentos[] = ['url' => $a[1], 'title' => trim(wp_strip_all_tags($a[2]))];
-	}
-}
-$docs_visiveis = array_slice($documentos, 0, 3);
-$docs_extras   = array_slice($documentos, 3);
-
 $noticias = comites_home_news($language, 3);
 $link_boletin = 'https://boletin.bireme.org' . ($language == 'es' ? '/' : '/' . $language . '/');
 
@@ -91,36 +81,6 @@ $btn_arrow = '<img src="' . esc_url($img . '/btnArrow.svg') . '" alt="" width="1
 			<?php endforeach; ?>
 		</section>
 
-		<?php if ($documentos) : ?>
-			<section class="hn-card hn-docs">
-				<div class="hn-docs-row">
-					<div class="hn-docs-title">
-						<span class="hn-icon-box hn-icon-box--docs"><img src="<?php echo esc_url($img . '/doc.svg'); ?>" alt=""></span>
-						<h2><?php pll_e('Reference Documents'); ?></h2>
-					</div>
-					<ul class="hn-docs-list list-unstyled">
-						<?php foreach ($docs_visiveis as $d) : ?>
-							<li><img src="<?php echo esc_url($img . '/doc.svg'); ?>" alt="" width="17" height="24"><a href="<?php echo esc_url($d['url']); ?>" target="_blank"><?php echo esc_html($d['title']); ?></a></li>
-						<?php endforeach; ?>
-					</ul>
-					<?php if ($docs_extras) : ?>
-						<button class="hn-btn" type="button" data-bs-toggle="collapse" data-bs-target="#hn-docs-extras" aria-expanded="false" aria-controls="hn-docs-extras">
-							<span class="hn-mais"><?php pll_e('View more'); ?></span><span class="hn-menos"><?php pll_e('View less'); ?></span> <?php echo $btn_arrow; ?>
-						</button>
-					<?php endif; ?>
-				</div>
-				<?php if ($docs_extras) : ?>
-					<div class="collapse" id="hn-docs-extras">
-						<ul class="hn-docs-extras list-unstyled">
-							<?php foreach ($docs_extras as $d) : ?>
-								<li><img src="<?php echo esc_url($img . '/doc.svg'); ?>" alt="" width="17" height="24"><a href="<?php echo esc_url($d['url']); ?>" target="_blank"><?php echo esc_html($d['title']); ?></a></li>
-							<?php endforeach; ?>
-						</ul>
-					</div>
-				<?php endif; ?>
-			</section>
-		<?php endif; ?>
-
 		<section class="hn-noticias">
 			<h2 class="hn-section-title"><?php pll_e('News'); ?></h2>
 			<?php if ($noticias) : ?>
@@ -138,7 +98,13 @@ $btn_arrow = '<img src="' . esc_url($img . '/btnArrow.svg') . '" alt="" width="1
 								<div class="hn-noticia-body">
 									<span class="hn-data"><img src="<?php echo esc_url($img . '/calendar.svg'); ?>" alt="" width="18" height="18"><?php echo esc_html($n['date']); ?></span>
 									<h3><a href="<?php echo esc_url($n['link']); ?>" target="_blank"><?php echo esc_html($n['title']); ?></a></h3>
-									<a class="hn-noticia-seta" href="<?php echo esc_url($n['link']); ?>" target="_blank" aria-label="<?php echo esc_attr($n['title']); ?>"><img src="<?php echo esc_url($img . '/arrowCircle.svg'); ?>" alt="" width="32" height="31"></a>
+									<a class="hn-noticia-seta" href="<?php echo esc_url($n['link']); ?>" target="_blank" aria-label="<?php echo esc_attr($n['title']); ?>">
+											<?php // SVG inline (mesmo desenho de img/home/arrowCircle.svg) para o hover inverter as cores via CSS. ?>
+											<svg width="32" height="31" viewBox="0 0 32.6724 31.5" fill="none" aria-hidden="true" focusable="false">
+												<path class="hn-seta-circulo" d="M16.3362 30.75C24.9442 30.75 31.9224 24.0343 31.9224 15.75C31.9224 7.46573 24.9442 0.75 16.3362 0.75C7.72818 0.75 0.75 7.46573 0.75 15.75C0.75 24.0343 7.72818 30.75 16.3362 30.75Z" stroke-width="1.5"/>
+												<path class="hn-seta-flecha" d="M10.9122 15.75H21.7602M17.5416 19.8101L21.7602 15.75L17.5416 11.6899" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+											</svg>
+										</a>
 								</div>
 							</article>
 						</div>

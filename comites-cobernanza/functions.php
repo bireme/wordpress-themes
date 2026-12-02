@@ -3,6 +3,12 @@
 require_once get_template_directory().'/class-wp-bootstrap-navwalker.php';
 //Comitê de Coordenação Nacional: campos do ACF e tradução no Polylang registrados em código
 require_once get_template_directory().'/includes/coordenacao-config.php';
+//Editor de blocos: carrega o lodash do WordPress antes dos plugins. O script do editor do
+//MonsterInsights (google-analytics-for-wordpress 8.x) usa o lodash global sem declarar a
+//dependência; nas versões novas do WordPress ele não vem mais carregado e a tela de edição quebra.
+add_action('enqueue_block_editor_assets', function () {
+	wp_enqueue_script('lodash');
+}, 1);
 //thumb, title
 add_theme_support( 'post-thumbnails' );
 add_theme_support( 'title-tag' );
