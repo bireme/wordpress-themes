@@ -206,6 +206,7 @@ function bireme_lilacs_get_lang_slug() {
 
 /**
  * Logo LILACS por idioma (SVG oficial BIREME: logos.bireme.org).
+ * Usa o arquivo local quando existir; senão, o CDN oficial.
  */
 function bireme_lilacs_get_logo() {
     $logo_lang = bireme_lilacs_get_lang_slug();
@@ -216,11 +217,8 @@ function bireme_lilacs_get_logo() {
     $candidates = array(
         '/assets/images/logos/' . $logo_lang . '/lilacs_color.svg',
         '/assets/images/logos/lilacs_color_' . $logo_lang . '.svg',
-        '/assets/images/logos/' . $logo_lang . '/logo-color.jpg',
         '/assets/images/logos/pt/lilacs_color.svg',
         '/assets/images/logos/lilacs_color_pt.svg',
-        '/assets/images/logos/pt/logo-color.jpg',
-        '/assets/images/logo-lilacs.png',
     );
 
     foreach ( $candidates as $logo_path ) {
@@ -230,7 +228,7 @@ function bireme_lilacs_get_logo() {
         }
     }
 
-    return '';
+    return 'https://logos.bireme.org/img/' . rawurlencode( $logo_lang ) . '/lilacs_color.svg';
 }
 
 /**
@@ -392,11 +390,11 @@ add_filter( 'register_post_type_args', 'bireme_lilacs_depoimentos_cpt_args', 20,
  * Grava de novo a regra de /depoimento/nome/ depois que o tipo de conteúdo já existe.
  */
 function bireme_lilacs_depoimentos_flush_rewrites() {
-    if ( get_option( 'lilacs_depoimentos_rewrite_v2' ) === '1' ) {
+    if ( get_option( 'lilacs_depoimentos_rewrite_v3' ) === '1' ) {
         return;
     }
     flush_rewrite_rules( false );
-    update_option( 'lilacs_depoimentos_rewrite_v2', '1' );
+    update_option( 'lilacs_depoimentos_rewrite_v3', '1' );
 }
 add_action( 'init', 'bireme_lilacs_depoimentos_flush_rewrites', 99 );
 
@@ -541,13 +539,93 @@ function bireme_lilacs_depoimento_labels( $group, $values ) {
     return $out;
 }
 
+/**
+ * Single /depoimento/slug/ não pode sumir por causa do filtro de idioma do Polylang.
+ * Posts sem idioma (ou em outro idioma) continuam abrindo na URL permanente.
+ */
+function bireme_lilacs_is_depoimento_singular_query( $query ) {
+    if ( ! $query instanceof WP_Query ) {
+        return false;
+    }
+    if ( $query->get( 'post_type' ) === 'depoimentos' && $query->get( 'name' ) ) {
+        return true;
+    }
+    if ( ! empty( $query->query['depoimentos'] ) || $query->get( 'depoimentos' ) ) {
+        return true;
+    }
+    return $query->is_singular( 'depoimentos' );
+}
+
 function bireme_lilacs_depoimento_query_lang( $query ) {
-    if ( is_admin() || ! $query->is_main_query() || ! $query->is_singular( 'depoimentos' ) ) {
+    if ( is_admin() || ! $query->is_main_query() || ! bireme_lilacs_is_depoimento_singular_query( $query ) ) {
         return;
     }
     $query->set( 'lang', '' );
+    if ( function_exists( 'pll_languages_list' ) ) {
+        $langs = pll_languages_list( array( 'fields' => 'slug' ) );
+        if ( is_array( $langs ) && $langs ) {
+            $query->set( 'lang', implode( ',', $langs ) );
+        }
+    }
 }
-add_action( 'pre_get_posts', 'bireme_lilacs_depoimento_query_lang' );
+add_action( 'pre_get_posts', 'bireme_lilacs_depoimento_query_lang', 100 );
+
+/**
+ * Evita 404 do Polylang quando o depoimento não tem idioma ou está em outro idioma.
+ */
+function bireme_lilacs_depoimento_skip_lang_404( $redirect, $language ) {
+    if ( is_singular( 'depoimentos' ) ) {
+        return false;
+    }
+    return $redirect;
+}
+add_filter( 'pll_check_canonical_url', 'bireme_lilacs_depoimento_skip_lang_404', 10, 2 );
+
+/**
+ * Garante idioma padrão nos depoimentos publicados sem idioma (Polylang).
+ */
+function bireme_lilacs_depoimento_ensure_language( $post_id ) {
+    $post_id = (int) $post_id;
+    if ( $post_id <= 0 || get_post_type( $post_id ) !== 'depoimentos' ) {
+        return;
+    }
+    if ( ! function_exists( 'pll_get_post_language' ) || ! function_exists( 'pll_set_post_language' ) ) {
+        return;
+    }
+    $current = pll_get_post_language( $post_id, 'slug' );
+    if ( $current ) {
+        return;
+    }
+    $lang = function_exists( 'pll_default_language' ) ? (string) pll_default_language( 'slug' ) : 'pt';
+    if ( $lang !== '' ) {
+        pll_set_post_language( $post_id, $lang );
+    }
+}
+add_action( 'save_post_depoimentos', 'bireme_lilacs_depoimento_ensure_language', 20 );
+
+function bireme_lilacs_depoimento_backfill_languages() {
+    if ( ! is_admin() || ! function_exists( 'pll_set_post_language' ) ) {
+        return;
+    }
+    if ( get_transient( 'lilacs_depo_lang_backfill' ) ) {
+        return;
+    }
+    set_transient( 'lilacs_depo_lang_backfill', '1', 10 * MINUTE_IN_SECONDS );
+
+    $ids = get_posts(
+        array(
+            'post_type'      => 'depoimentos',
+            'post_status'    => 'any',
+            'posts_per_page' => 200,
+            'fields'         => 'ids',
+            'lang'           => '',
+        )
+    );
+    foreach ( $ids as $post_id ) {
+        bireme_lilacs_depoimento_ensure_language( $post_id );
+    }
+}
+add_action( 'admin_init', 'bireme_lilacs_depoimento_backfill_languages' );
 
 function bireme_lilacs_depoimento_nome( $post_id = 0 ) {
     $post_id = $post_id ? (int) $post_id : (int) get_the_ID();
