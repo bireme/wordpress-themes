@@ -99,9 +99,13 @@ $query = new WP_Query($args);
                                 class="card-img-top"
                                 alt="<?php echo esc_attr(get_the_title()); ?>"
                                 loading="lazy"
-                                style="object-fit: cover; height: 220px;"
                                 />
                             </a>
+                        <?php else : ?>
+                            <div class="card-img-top memorial-item-placeholder">
+                                <i class="bi bi-image" aria-hidden="true"></i>
+                                <span><?php pll_e('Imagem indisponível'); ?></span>
+                            </div>
                         <?php endif; ?>
                         <div class="card-body d-flex flex-column">
                             <h2 class="h5 card-title">
