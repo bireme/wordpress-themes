@@ -205,30 +205,29 @@ function bireme_lilacs_get_lang_slug() {
 }
 
 /**
- * Logo LILACS por idioma (já existia – só usei o helper acima)
+ * Logo LILACS por idioma (SVG oficial BIREME: logos.bireme.org).
  */
 function bireme_lilacs_get_logo() {
     $logo_lang = bireme_lilacs_get_lang_slug();
-
-    $logo_path = '/assets/images/logos/' . $logo_lang . '/logo-color.jpg';
-    $logo_file = get_template_directory() . $logo_path;
-
-    if ( file_exists($logo_file) ) {
-        return get_template_directory_uri() . $logo_path;
+    if ( ! in_array( $logo_lang, array( 'pt', 'en', 'es' ), true ) ) {
+        $logo_lang = 'pt';
     }
 
-    // Fallback PT
-    $fallback_path = '/assets/images/logos/pt/logo-color.jpg';
-    $fallback_file = get_template_directory() . $fallback_path;
+    $candidates = array(
+        '/assets/images/logos/' . $logo_lang . '/lilacs_color.svg',
+        '/assets/images/logos/lilacs_color_' . $logo_lang . '.svg',
+        '/assets/images/logos/' . $logo_lang . '/logo-color.jpg',
+        '/assets/images/logos/pt/lilacs_color.svg',
+        '/assets/images/logos/lilacs_color_pt.svg',
+        '/assets/images/logos/pt/logo-color.jpg',
+        '/assets/images/logo-lilacs.png',
+    );
 
-    if ( file_exists($fallback_file) ) {
-        return get_template_directory_uri() . $fallback_path;
-    }
-
-    // Fallback final
-    $default_logo = get_template_directory() . '/assets/images/logo-lilacs.png';
-    if ( file_exists($default_logo) ) {
-        return get_template_directory_uri() . '/assets/images/logo-lilacs.png';
+    foreach ( $candidates as $logo_path ) {
+        $logo_file = get_template_directory() . $logo_path;
+        if ( file_exists( $logo_file ) ) {
+            return get_template_directory_uri() . $logo_path;
+        }
     }
 
     return '';

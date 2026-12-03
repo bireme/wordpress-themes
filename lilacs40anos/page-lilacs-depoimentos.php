@@ -445,8 +445,27 @@ $photo_of = static function ( $post_id ) {
 		.stories.is-list { grid-template-columns: 1fr; }
 		.story-card { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: var(--card); text-decoration: none; min-width: 0; }
 		.story-card__hit { display: flex; flex-direction: column; height: 100%; color: inherit; text-decoration: none; background: none; border: 0; padding: 0; text-align: left; font: inherit; cursor: pointer; }
-		.story-card__media { position: relative; aspect-ratio: 16/10; background: #e9e4f8; }
-		.story-card__media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+		.story-card__media {
+			position: relative;
+			display: block;
+			width: 100%;
+			aspect-ratio: 4 / 3;
+			height: auto;
+			overflow: hidden;
+			background: #e9e4f8;
+			flex: 0 0 auto;
+		}
+		.story-card__media img {
+			position: absolute;
+			inset: 0;
+			width: 100% !important;
+			height: 100% !important;
+			max-width: none !important;
+			max-height: none !important;
+			object-fit: cover;
+			object-position: center 20%;
+			display: block;
+		}
 		.story-card__badge, .story-card__time { position: absolute; border-radius: 999px; background: rgba(15,23,42,.78); color: #fff; font-size: 11px; font-weight: 800; padding: 5px 8px; }
 		.story-card__badge { top: 10px; left: 10px; }
 		.story-card__time { right: 10px; bottom: 10px; }
@@ -455,7 +474,7 @@ $photo_of = static function ( $post_id ) {
 		.story-card__body p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.4; }
 		.story-card.is-feature .story-card__body h3 { font-size: 1.15rem; }
 		.stories.is-list .story-card__hit { flex-direction: row; }
-		.stories.is-list .story-card__media { width: 220px; aspect-ratio: auto; flex: 0 0 220px; }
+		.stories.is-list .story-card__media { width: 220px; aspect-ratio: 4 / 3; flex: 0 0 220px; height: auto; }
 		.lilacs-stories__split { display: grid; grid-template-columns: 1.15fr .85fr; gap: 18px; margin-top: 36px; }
 		.panel { background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: 22px; }
 		.panel h2 { margin: 0 0 4px; color: var(--ink); font-size: 1.4rem; }
@@ -504,7 +523,7 @@ $photo_of = static function ( $post_id ) {
 			.lilacs-stories__search button, .lilacs-stories__cta { width: 100%; }
 			.lilacs-stories__cta { flex-direction: column; align-items: flex-start; }
 			.stories.is-list .story-card__hit { flex-direction: column; }
-			.stories.is-list .story-card__media { width: 100%; aspect-ratio: 16/10; }
+			.stories.is-list .story-card__media { width: 100%; aspect-ratio: 4 / 3; }
 		}
 	</style>
 
