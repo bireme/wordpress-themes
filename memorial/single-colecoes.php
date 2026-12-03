@@ -28,12 +28,8 @@ if (have_posts()) :
 			$resp  = memorial_tainacan_get_collection_items($tainacan_slug, $page, $perpage);
 			$items = $resp['items'] ?? [];
 			$error = $resp['error'] ?? null;
-		} else {
-			if (empty($tainacan_slug)) {
-				$error = 'Slug do Tainacan não informado no metabox desta coleção.';
-			} elseif (!function_exists('memorial_tainacan_get_collection_items')) {
-				$error = 'Função memorial_tainacan_get_collection_items não encontrada. Verifique se o arquivo de integração foi incluído no functions.php (require_once).';
-			}
+		} elseif (!empty($tainacan_slug)) {
+			$error = 'Função memorial_tainacan_get_collection_items não encontrada. Verifique se o arquivo de integração foi incluído no functions.php (require_once).';
 		}
 		?>
 		<?php $lang = pll_current_language(); ?>
@@ -113,6 +109,7 @@ if (have_posts()) :
 					</div>
 				</div>
 			</header>
+			<?php if (!empty($tainacan_slug)) : ?>
 			<hr><br>
 			<section class="mb-5">
 				<div class="d-flex align-items-center justify-content-between mb-3">
@@ -179,6 +176,7 @@ if (have_posts()) :
 				</p>
 			<?php endif; ?>
 		</section>
+		<?php endif; ?>
 	</main>
 	<?php
 endwhile;
