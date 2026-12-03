@@ -1,4 +1,9 @@
 /* Orientation layout, loaded only by the sitemap template. */
+
+.sitemap-breadcrumb > a,
+#lang .lang-item > a {
+    text-decoration: none;
+}
 .sitemap-intro, .sitemap-layout {
     --sitemap-blue: #203c53;
     --sitemap-green: #49894e;

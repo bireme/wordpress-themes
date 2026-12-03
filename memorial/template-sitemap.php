@@ -24,7 +24,7 @@ get_header('interno');
             <?php echo get_the_password_form(); ?>
             <?php continue; ?>
         <?php endif; ?>
-        <nav class="breadcrumb mt-3" aria-label="<?php echo esc_attr(memorial_sitemap_text('breadcrumb')); ?>">
+        <nav class="breadcrumb sitemap-breadcrumb mt-3" aria-label="<?php echo esc_attr(memorial_sitemap_text('breadcrumb')); ?>">
             <a href="<?php echo esc_url(memorial_sitemap_home_url()); ?>"><?php echo esc_html(memorial_sitemap_text('home')); ?></a>
             <span aria-hidden="true">&nbsp;&gt;&nbsp;</span>
             <span aria-current="page"><?php echo esc_html(get_the_title()); ?></span>
