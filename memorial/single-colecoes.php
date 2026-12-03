@@ -8,6 +8,9 @@ if (have_posts()) :
 // Metabox
 		$tainacan_url  = get_post_meta($post_id, '_memorial_tainacan_collection_url', true);
 		$tainacan_slug = get_post_meta($post_id, '_memorial_tainacan_collection_slug', true);
+		$has_tainacan = trim($tainacan_slug) !== '';
+		$collection_url = esc_url($tainacan_url);
+		$show_collection_link = $has_tainacan && $collection_url !== '';
 		$perpage       = (int) get_post_meta($post_id, '_memorial_itens_por_pagina', true);
 
 		if ($perpage <= 0) {
@@ -24,11 +27,11 @@ if (have_posts()) :
 		$items = [];
 		$error = null;
 
-		if (!empty($tainacan_slug) && function_exists('memorial_tainacan_get_collection_items')) {
+		if ($has_tainacan && function_exists('memorial_tainacan_get_collection_items')) {
 			$resp  = memorial_tainacan_get_collection_items($tainacan_slug, $page, $perpage);
 			$items = $resp['items'] ?? [];
 			$error = $resp['error'] ?? null;
-		} elseif (!empty($tainacan_slug)) {
+		} elseif ($has_tainacan) {
 			$error = 'Função memorial_tainacan_get_collection_items não encontrada. Verifique se o arquivo de integração foi incluído no functions.php (require_once).';
 		}
 		?>
@@ -72,15 +75,17 @@ if (have_posts()) :
 						<?php endif; ?>
 
 						<?php the_content(); ?>
-						<a href="<?php echo esc_url($tainacan_url); ?>" class="btn btn-colecoes btn-sm mb-3 p-3 mt-5">
-							<img src="<?php bloginfo('template_directory'); ?>/img/folder.svg" alt="Folder" class="btn-folder d-none d-md-block"><?php pll_e('Ver coleção completa'); ?>
-						</a>
+						<?php if ($show_collection_link) : ?>
+							<a href="<?php echo $collection_url; ?>" class="btn btn-colecoes btn-sm mb-3 p-3 mt-5">
+								<img src="<?php bloginfo('template_directory'); ?>/img/folder.svg" alt="Folder" class="btn-folder d-none d-md-block"><?php pll_e('Ver coleção completa'); ?>
+							</a>
+						<?php endif; ?>
 					</div>
 					<div class="col-md-4">
 						<div class="mb-4 sticky-top">
-							<?php if (!empty($tainacan_url)) : ?>
+							<?php if ($show_collection_link) : ?>
 								<div class="d-none d-md-block">
-									<a href="<?php echo esc_url($tainacan_url); ?>" class="btn btn-outline-success btn-sm btn-colecoes mb-3 p-3 w-100">
+									<a href="<?php echo $collection_url; ?>" class="btn btn-outline-success btn-sm btn-colecoes mb-3 p-3 w-100">
 										<img src="<?php bloginfo('template_directory'); ?>/img/folder.svg" alt="Folder" class="btn-folder"><?php pll_e('Ver coleção completa'); ?>
 									</a>
 								</div>
@@ -109,7 +114,7 @@ if (have_posts()) :
 					</div>
 				</div>
 			</header>
-			<?php if (!empty($tainacan_slug)) : ?>
+			<?php if ($has_tainacan) : ?>
 			<hr><br>
 			<section class="mb-5">
 				<div class="d-flex align-items-center justify-content-between mb-3">
@@ -145,9 +150,12 @@ if (have_posts()) :
 										class="card-img-top"
 										alt="<?php echo esc_attr($card_title); ?>"
 										loading="lazy"
-										style="object-fit: cover; height: 200px;"
 										/>
 									</a>
+								<?php else : ?>
+									<div class="card-img-top memorial-item-placeholder" role="img" aria-label="<?php echo esc_attr(pll__('Sem imagem')); ?>">
+										<i class="bi bi-image" aria-hidden="true"></i>
+									</div>
 								<?php endif; ?>
 								<div class="card-body d-flex flex-column">
 									<h3 class="h6 card-title">
