@@ -153,9 +153,8 @@ if (have_posts()) :
 										/>
 									</a>
 								<?php else : ?>
-									<div class="card-img-top memorial-item-placeholder">
+									<div class="card-img-top memorial-item-placeholder" role="img" aria-label="<?php echo esc_attr(pll__('Sem imagem')); ?>">
 										<i class="bi bi-image" aria-hidden="true"></i>
-										<span><?php pll_e('Imagem indisponível'); ?></span>
 									</div>
 								<?php endif; ?>
 								<div class="card-body d-flex flex-column">

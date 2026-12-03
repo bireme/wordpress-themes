@@ -1064,3 +1064,19 @@ blockquote footer{
 	color: var(--color-primary);
 	transform: none;
 }
+
+#colecoes .memorial-item-placeholder .bi-image {
+	position: relative;
+	font-size: 2rem;
+	line-height: 1;
+}
+
+#colecoes .memorial-item-placeholder .bi-image::after {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: -10%;
+	width: 120%;
+	border-top: 2px solid currentColor;
+	transform: rotate(-45deg);
+}
