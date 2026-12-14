@@ -1,0 +1,39 @@
+.pe-fields .pe-field {
+	margin: 0 0 16px;
+}
+
+.pe-media-preview img {
+	display: block;
+	max-width: 280px;
+	height: auto;
+	margin: 8px 0;
+	background: #f0f0f1;
+}
+
+.pe-media-remove {
+	margin-left: 8px;
+}
+
+.pe-settings-urls {
+	max-width: 920px;
+	margin: 12px 0 20px;
+	padding: 12px 16px;
+	background: #fff;
+	border: 1px solid #c3c4c7;
+}
+
+.pe-settings-urls code {
+	user-select: all;
+}
+
+.column-pe_target {
+	width: 12%;
+}
+
+.column-pe_order {
+	width: 7%;
+}
+
+.column-pe_schedule {
+	width: 22%;
+}

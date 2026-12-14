@@ -1,0 +1,13 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675">
+  <defs>
+    <linearGradient id="g" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#105d8e"/>
+      <stop offset="1" stop-color="#092d50"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#g)"/>
+  <circle cx="180" cy="520" r="200" fill="none" stroke="#ffae68" stroke-width="12" opacity=".4"/>
+  <circle cx="260" cy="460" r="120" fill="none" stroke="#fff" stroke-width="8" opacity=".18"/>
+  <text x="72" y="300" fill="#fff" font-family="Segoe UI, Arial, sans-serif" font-size="52" font-weight="700">Rede LILACS</text>
+  <text x="72" y="360" fill="#cfe8f8" font-family="Segoe UI, Arial, sans-serif" font-size="26">Informação em saúde</text>
+</svg>

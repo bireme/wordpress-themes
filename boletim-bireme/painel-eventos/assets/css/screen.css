@@ -1,0 +1,380 @@
+/* Telas de TV e totem. As cores vêm das variáveis definidas no body. */
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html,
+body.pe-screen {
+	margin: 0;
+	height: 100%;
+}
+
+body.pe-screen {
+	display: flex;
+	flex-direction: column;
+	height: 100vh;
+	height: 100dvh;
+	overflow: hidden;
+	background: var(--pe-bg);
+	color: var(--pe-text);
+	font-family: "Segoe UI", system-ui, sans-serif;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.pe-screen-tv,
+.pe-screen-tv * {
+	cursor: none;
+}
+
+.pe-header img {
+	display: block;
+	width: 100%;
+	height: auto;
+	max-height: 16vh;
+	object-fit: contain;
+	object-position: left center;
+	background: var(--pe-bg);
+}
+
+.pe-brand {
+	margin: 0;
+	padding: 1.1rem 1.4rem;
+	background: var(--pe-accent);
+	color: var(--pe-on-accent);
+	font-size: clamp(1.6rem, 3vw, 2.8rem);
+	font-weight: 700;
+}
+
+.pe-body {
+	flex: 1;
+	min-height: 0;
+}
+
+.pe-empty {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	height: 100%;
+	margin: 0;
+	padding: 2rem;
+	text-align: center;
+	font-size: clamp(1.6rem, 3vw, 3rem);
+	font-weight: 700;
+}
+
+.pe-empty p {
+	margin: 0;
+}
+
+.pe-main {
+	display: grid;
+	grid-template-columns: minmax(0, 3fr) minmax(0, 1.05fr);
+	height: 100%;
+	min-height: 0;
+}
+
+.pe-visual {
+	position: relative;
+	min-height: 0;
+	height: 100%;
+	background: #000;
+}
+
+.pe-slide {
+	position: absolute;
+	inset: 0;
+	opacity: 0;
+	transition: opacity 0.6s ease;
+}
+
+.pe-slide.is-active {
+	opacity: 1;
+	z-index: 1;
+}
+
+.pe-slide img,
+.pe-slide-fallback {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+}
+
+.pe-slide-fallback {
+	background:
+		linear-gradient(160deg, rgba(var(--pe-text-rgb), 0.16), transparent 55%),
+		var(--pe-bg);
+}
+
+.pe-caption {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	padding: 4.5rem 3rem 2.2rem;
+	background: linear-gradient(to top, rgba(var(--pe-bg-rgb), 1) 12%, rgba(var(--pe-bg-rgb), 0) 100%);
+}
+
+.pe-caption h2,
+.pe-side h2,
+.pe-detail h2 {
+	margin: 0;
+	font-weight: 700;
+	line-height: 1.12;
+}
+
+.pe-caption h2 {
+	font-size: clamp(2rem, 4vw, 4.4rem);
+	display: -webkit-box;
+	-webkit-line-clamp: 3;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+
+.pe-caption p {
+	margin: 0.6rem 0 0;
+	font-size: clamp(1.3rem, 2.2vw, 2.3rem);
+	line-height: 1.25;
+	display: -webkit-box;
+	-webkit-line-clamp: 3;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+
+.pe-side {
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+	height: 100%;
+	padding: 1rem 1rem 1rem 1.1rem;
+	background: var(--pe-bg);
+}
+
+.pe-side h2 {
+	flex: 0 0 auto;
+	padding-bottom: 0.45rem;
+	border-bottom: 3px solid var(--pe-text);
+	font-size: clamp(1.35rem, 2vw, 2.3rem);
+	text-align: center;
+}
+
+.pe-list {
+	flex: 1;
+	min-height: 0;
+	overflow: hidden;
+}
+
+.pe-item {
+	padding: 0.75rem 0.15rem;
+	border-bottom: 1px solid rgba(var(--pe-text-rgb), 0.35);
+	font-size: clamp(1.25rem, 1.8vw, 2.15rem);
+	font-weight: 700;
+	line-height: 1.2;
+}
+
+.pe-item.is-active {
+	color: var(--pe-highlight);
+}
+
+.pe-clock {
+	flex: 0 0 auto;
+	margin-top: 0.8rem;
+	padding: 0.45rem 0.8rem;
+	border-radius: 14px;
+	background: var(--pe-accent);
+	color: var(--pe-on-accent);
+	font-size: clamp(1.4rem, 2.4vw, 2.6rem);
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	text-align: center;
+	letter-spacing: 0.04em;
+}
+
+.pe-top {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	padding-right: 1rem;
+	background: var(--pe-bg);
+}
+
+.pe-screen-totem .pe-header {
+	flex: 1;
+	min-width: 0;
+}
+
+.pe-screen-totem .pe-clock {
+	margin-top: 0;
+	min-width: 7.5ch;
+	font-size: clamp(1.2rem, 2.4vh, 2rem);
+}
+
+.pe-screen-totem {
+	user-select: none;
+}
+
+.pe-cards {
+	height: 100%;
+	overflow: auto;
+	padding: 1rem;
+	display: flex;
+	flex-direction: column;
+	gap: 0.9rem;
+	overscroll-behavior: contain;
+}
+
+.pe-card {
+	display: grid;
+	grid-template-columns: minmax(120px, 34%) minmax(0, 1fr);
+	width: 100%;
+	min-height: 148px;
+	padding: 0;
+	border: 0;
+	border-radius: 18px;
+	overflow: hidden;
+	background: rgba(var(--pe-text-rgb), 0.1);
+	color: inherit;
+	font: inherit;
+	text-align: left;
+	touch-action: manipulation;
+}
+
+.pe-card:active {
+	transform: scale(0.992);
+}
+
+.pe-card:focus-visible,
+.pe-home:focus-visible {
+	outline: 4px solid var(--pe-highlight);
+	outline-offset: 3px;
+}
+
+.pe-card-media {
+	display: block;
+	min-height: 148px;
+	background: rgba(0, 0, 0, 0.25);
+}
+
+.pe-card-media img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+}
+
+.pe-card-text {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: 0.35rem;
+	padding: 0.9rem 1rem;
+}
+
+.pe-card-text strong {
+	font-size: clamp(1.35rem, 2.6vh, 2rem);
+	line-height: 1.15;
+}
+
+.pe-card-text span {
+	font-size: 1.15rem;
+	line-height: 1.3;
+	opacity: 0.92;
+}
+
+.pe-card-text small {
+	margin-top: 0.2rem;
+	font-size: 0.95rem;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	opacity: 0.75;
+}
+
+.pe-detail[hidden] {
+	display: none !important;
+}
+
+.pe-detail {
+	position: fixed;
+	inset: 0;
+	z-index: 5;
+	display: flex;
+	flex-direction: column;
+	background: var(--pe-bg);
+	color: var(--pe-text);
+}
+
+.pe-detail-scroll {
+	flex: 1;
+	min-height: 0;
+	overflow: auto;
+	padding: 1.2rem 1.3rem 0.5rem;
+	-webkit-overflow-scrolling: touch;
+}
+
+.pe-detail-image {
+	width: 100%;
+	max-height: 38vh;
+	object-fit: cover;
+	border-radius: 16px;
+	display: block;
+	margin-bottom: 1rem;
+}
+
+.pe-detail h2 {
+	font-size: clamp(1.8rem, 4.2vh, 3rem);
+}
+
+.pe-detail-subtitle {
+	margin: 0.7rem 0 0;
+	font-size: clamp(1.2rem, 2.4vh, 1.7rem);
+	line-height: 1.3;
+}
+
+.pe-detail-body {
+	margin-top: 1rem;
+	font-size: clamp(1.15rem, 2.3vh, 1.55rem);
+	line-height: 1.45;
+}
+
+.pe-detail-body p {
+	margin: 0 0 1rem;
+}
+
+.pe-detail-body img {
+	max-width: 100%;
+	height: auto;
+}
+
+.pe-home-bar {
+	flex: 0 0 auto;
+	padding: 0.8rem 1rem calc(0.8rem + env(safe-area-inset-bottom));
+	background: linear-gradient(to top, var(--pe-bg) 70%, rgba(var(--pe-bg-rgb), 0));
+}
+
+.pe-home {
+	width: 100%;
+	min-height: 72px;
+	border: 0;
+	border-radius: 999px;
+	background: var(--pe-accent);
+	color: var(--pe-on-accent);
+	font: inherit;
+	font-size: 1.55rem;
+	font-weight: 700;
+	touch-action: manipulation;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.pe-slide {
+		transition: none;
+	}
+}
+
+@media (max-aspect-ratio: 3/4) {
+	.pe-main {
+		grid-template-columns: 1fr;
+		grid-template-rows: minmax(0, 1.4fr) minmax(0, 1fr);
+	}
+}

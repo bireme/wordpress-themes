@@ -1,0 +1,45 @@
+{
+    "key": "group_lilacs_post_noticias",
+    "title": "Notícia — canal externo",
+    "fields": [
+        {
+            "key": "field_noticia_fonte_canal",
+            "label": "Fonte / canal",
+            "name": "fonte_canal",
+            "type": "text",
+            "instructions": "Nome do canal original (ex.: OPAS/BIREME, Revista E&S). Aparece nas notícias de outros canais.",
+            "required": 0,
+            "default_value": "",
+            "placeholder": "OPAS/BIREME",
+            "wrapper": { "width": "50", "class": "", "id": "" }
+        },
+        {
+            "key": "field_noticia_url_externa",
+            "label": "URL externa",
+            "name": "url_externa",
+            "type": "url",
+            "instructions": "Se preenchida, o card abre este link e a notícia entra em “LILACS em outros canais”. Alternativa ao plugin Page Links To.",
+            "required": 0,
+            "default_value": "",
+            "wrapper": { "width": "50", "class": "", "id": "" }
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "post_type",
+                "operator": "==",
+                "value": "post"
+            }
+        ]
+    ],
+    "menu_order": 5,
+    "position": "side",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "active": true,
+    "description": "Metadados para notícias republicadas de outros canais.",
+    "show_in_rest": 0,
+    "modified": 1765737600
+}

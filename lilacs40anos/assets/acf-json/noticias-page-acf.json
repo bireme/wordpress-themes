@@ -1,0 +1,122 @@
+{
+    "key": "group_lilacs_page_noticias",
+    "title": "Página Notícias LILACS",
+    "fields": [
+        {
+            "key": "field_noticias_tab_destaque",
+            "label": "Destaque",
+            "name": "",
+            "type": "tab",
+            "placement": "top"
+        },
+        {
+            "key": "field_noticias_titulo",
+            "label": "Título da página",
+            "name": "noticias_titulo",
+            "type": "text",
+            "instructions": "Se vazio, usa o título da página.",
+            "required": 0,
+            "default_value": "Notícias LILACS",
+            "wrapper": { "width": "50", "class": "", "id": "" }
+        },
+        {
+            "key": "field_noticias_destaques",
+            "label": "Notícias em destaque (carrossel)",
+            "name": "noticias_destaques",
+            "type": "relationship",
+            "instructions": "Escolha até 5 posts. Se vazio, usa as sticky posts ou as mais recentes do portal.",
+            "required": 0,
+            "post_type": ["post"],
+            "filters": ["search", "taxonomy"],
+            "return_format": "id",
+            "max": 5,
+            "wrapper": { "width": "", "class": "", "id": "" }
+        },
+        {
+            "key": "field_noticias_img1",
+            "label": "Imagem padrão 1",
+            "name": "noticias_imagem_padrao_1",
+            "type": "image",
+            "instructions": "Usada no carrossel/cards quando o post não tem foto.",
+            "required": 0,
+            "return_format": "url",
+            "preview_size": "medium",
+            "library": "all",
+            "wrapper": { "width": "50", "class": "", "id": "" }
+        },
+        {
+            "key": "field_noticias_img2",
+            "label": "Imagem padrão 2",
+            "name": "noticias_imagem_padrao_2",
+            "type": "image",
+            "instructions": "Segunda imagem de fallback, alternada com a padrão 1.",
+            "required": 0,
+            "return_format": "url",
+            "preview_size": "medium",
+            "library": "all",
+            "wrapper": { "width": "50", "class": "", "id": "" }
+        },
+        {
+            "key": "field_noticias_tab_listas",
+            "label": "Listagens",
+            "name": "",
+            "type": "tab",
+            "placement": "top"
+        },
+        {
+            "key": "field_noticias_por_pagina",
+            "label": "Itens por lista",
+            "name": "noticias_por_pagina",
+            "type": "number",
+            "instructions": "Quantidade por página em cada bloco (portal e outros canais).",
+            "required": 0,
+            "default_value": 5,
+            "min": 3,
+            "max": 12,
+            "step": 1,
+            "wrapper": { "width": "30", "class": "", "id": "" }
+        },
+        {
+            "key": "field_noticias_titulo_portal",
+            "label": "Título — Publicações da LILACS",
+            "name": "noticias_titulo_portal",
+            "type": "text",
+            "default_value": "Publicações da LILACS",
+            "wrapper": { "width": "35", "class": "", "id": "" }
+        },
+        {
+            "key": "field_noticias_titulo_externas",
+            "label": "Título — Outros canais",
+            "name": "noticias_titulo_externas",
+            "type": "text",
+            "default_value": "LILACS em outros canais",
+            "wrapper": { "width": "35", "class": "", "id": "" }
+        },
+        {
+            "key": "field_noticias_msg",
+            "label": "Como separar portal e outros canais",
+            "name": "",
+            "type": "message",
+            "message": "Posts sem link externo entram em <strong>Publicações da LILACS</strong>. Posts com o plugin Page Links To (_links_to) ou o campo <code>url_externa</code> apontando para outro site entram em <strong>LILACS em outros canais</strong>. Use o campo <code>fonte_canal</code> no post para o nome do canal (ex.: OPAS/BIREME). Temas usam as categorias do WordPress até a taxonomia definitiva.",
+            "esc_html": 0
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "page_template",
+                "operator": "==",
+                "value": "page-lilacs-noticias.php"
+            }
+        ]
+    ],
+    "menu_order": 0,
+    "position": "normal",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "active": true,
+    "description": "Campos da página Notícias LILACS.",
+    "show_in_rest": 0,
+    "modified": 1765737600
+}
