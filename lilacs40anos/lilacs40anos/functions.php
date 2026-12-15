@@ -143,20 +143,44 @@ function bireme_lilacs_language_switcher_urls($url, $lang) {
 
 // Hook específico para quando o Polylang estiver ativo
 function bireme_lilacs_polylang_init() {
-    if (function_exists('pll_register_string')) {
-        // Registra strings para tradução
-        pll_register_string('bireme-lilacs', 'Conteúdo Principal', 'Navigation');
-        pll_register_string('bireme-lilacs', 'Menu', 'Navigation');
-        pll_register_string('bireme-lilacs', 'Pesquisa', 'Navigation');
-        pll_register_string('bireme-lilacs', 'Rodapé', 'Navigation');
-        pll_register_string('bireme-lilacs', 'Alto Contraste', 'Accessibility');
-        pll_register_string('bireme-lilacs', 'Abrir menu', 'Navigation');
-        pll_register_string('bireme-lilacs', 'Fechar menu', 'Navigation');
-        pll_register_string('bireme-lilacs', 'Abrir submenu', 'Navigation');
-        pll_register_string('bireme-lilacs', 'LILACS', 'Site Name');
+    if ( ! function_exists( 'pll_register_string' ) ) {
+        return;
     }
+    $group = 'bireme-lilacs';
+    // Navegação
+    pll_register_string( $group, 'Conteúdo Principal', 'Navigation' );
+    pll_register_string( $group, 'Menu', 'Navigation' );
+    pll_register_string( $group, 'Pesquisa', 'Navigation' );
+    pll_register_string( $group, 'Rodapé', 'Navigation' );
+    pll_register_string( $group, 'Alto Contraste', 'Accessibility' );
+    pll_register_string( $group, 'Abrir menu', 'Navigation' );
+    pll_register_string( $group, 'Fechar menu', 'Navigation' );
+    pll_register_string( $group, 'Abrir submenu', 'Navigation' );
+    pll_register_string( $group, 'LILACS', 'Site Name' );
+    // Notícias
+    pll_register_string( $group, 'Notícias LILACS', 'Noticias' );
+    pll_register_string( $group, 'Notícias em destaque', 'Noticias' );
+    pll_register_string( $group, 'Em destaque', 'Noticias' );
+    pll_register_string( $group, 'Em destaque · %s', 'Noticias' );
+    pll_register_string( $group, 'Consultar', 'Noticias' );
+    pll_register_string( $group, 'Publicações da LILACS', 'Noticias' );
+    pll_register_string( $group, 'LILACS em outros canais', 'Noticias' );
+    pll_register_string( $group, 'Explorar o arquivo', 'Noticias' );
+    pll_register_string( $group, 'Tema', 'Noticias' );
+    pll_register_string( $group, 'Todos os temas', 'Noticias' );
+    pll_register_string( $group, 'Ano de publicação', 'Noticias' );
+    pll_register_string( $group, 'Todos os anos', 'Noticias' );
+    pll_register_string( $group, 'Limpar filtros', 'Noticias' );
+    pll_register_string( $group, 'Anterior', 'Noticias' );
+    pll_register_string( $group, 'Próxima', 'Noticias' );
+    pll_register_string( $group, 'Paginação', 'Noticias' );
+    pll_register_string( $group, 'Destaque %d', 'Noticias' );
+    pll_register_string( $group, 'Nenhuma publicação do portal para este recorte.', 'Noticias' );
+    pll_register_string( $group, 'Nenhuma notícia de outros canais para este recorte.', 'Noticias' );
+    pll_register_string( $group, 'Canal LILACS na Rede BVS', 'Noticias' );
+    pll_register_string( $group, 'Portal LILACS', 'Noticias' );
 }
-add_action('init', 'bireme_lilacs_polylang_init');
+add_action( 'init', 'bireme_lilacs_polylang_init' );
 
 // Função para debug dos logos (apenas para admins)
 function bireme_lilacs_debug_logo_info() {
@@ -1316,6 +1340,10 @@ function bireme_breadcrumb() {
  */
 function bireme_render_site_breadcrumb() {
     if ( is_admin() || bireme_is_site_home() || wp_doing_ajax() ) {
+        return;
+    }
+    // Página Notícias: layout próprio (sem breadcrumb/título global).
+    if ( is_page_template( 'page-lilacs-noticias.php' ) ) {
         return;
     }
 

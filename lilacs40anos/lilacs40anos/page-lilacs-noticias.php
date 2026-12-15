@@ -10,8 +10,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 get_header();
 
-$page_id = get_queried_object_id();
+$page_id  = get_queried_object_id();
 $list_url = get_permalink( $page_id );
+
+$t = static function ( $string ) {
+	return function_exists( 'bireme_lilacs_translate' )
+		? bireme_lilacs_translate( $string, 'Noticias' )
+		: __( $string, 'lilacs' );
+};
 
 $acf_text = static function ( $key, $default = '' ) {
 	if ( ! function_exists( 'get_field' ) ) {
@@ -22,11 +28,21 @@ $acf_text = static function ( $key, $default = '' ) {
 	return $value !== '' ? $value : $default;
 };
 
-$page_title = $acf_text( 'noticias_titulo', get_the_title() ?: __( 'Notícias LILACS', 'lilacs' ) );
-$title_portal = $acf_text( 'noticias_titulo_portal', __( 'Publicações da LILACS', 'lilacs' ) );
-$title_ex     = $acf_text( 'noticias_titulo_externas', __( 'LILACS em outros canais', 'lilacs' ) );
+$title_portal = $acf_text( 'noticias_titulo_portal', $t( 'Publicações da LILACS' ) );
+$title_ex     = $acf_text( 'noticias_titulo_externas', $t( 'LILACS em outros canais' ) );
 $per_page     = function_exists( 'get_field' ) ? (int) get_field( 'noticias_por_pagina' ) : 0;
 $per_page     = $per_page > 0 ? $per_page : 5;
+
+$clean_excerpt = static function ( $post_id, $words = 28 ) {
+	$raw = (string) get_post_field( 'post_excerpt', $post_id );
+	if ( $raw === '' ) {
+		$raw = (string) get_post_field( 'post_content', $post_id );
+	}
+	$raw = html_entity_decode( $raw, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+	$raw = wp_strip_all_tags( $raw );
+	$raw = preg_replace( '/\s+/u', ' ', $raw );
+	return wp_trim_words( trim( (string) $raw ), $words, '…' );
+};
 
 $default_images = array();
 foreach ( array( 'noticias_imagem_padrao_1', 'noticias_imagem_padrao_2' ) as $img_key ) {
@@ -50,8 +66,8 @@ if ( ! $default_images ) {
 	);
 }
 
-$tema = isset( $_GET['tema'] ) ? sanitize_title( wp_unslash( $_GET['tema'] ) ) : '';
-$ano  = isset( $_GET['ano'] ) ? preg_replace( '/[^0-9]/', '', (string) wp_unslash( $_GET['ano'] ) ) : '';
+$tema    = isset( $_GET['tema'] ) ? sanitize_title( wp_unslash( $_GET['tema'] ) ) : '';
+$ano     = isset( $_GET['ano'] ) ? preg_replace( '/[^0-9]/', '', (string) wp_unslash( $_GET['ano'] ) ) : '';
 $of_page = isset( $_GET['of_page'] ) ? max( 1, (int) wp_unslash( $_GET['of_page'] ) ) : 1;
 $ex_page = isset( $_GET['ex_page'] ) ? max( 1, (int) wp_unslash( $_GET['ex_page'] ) ) : 1;
 
@@ -136,7 +152,7 @@ $categories = get_categories(
 	)
 );
 
-$years = array();
+$years      = array();
 $year_posts = get_posts(
 	array(
 		'post_type'      => 'post',
@@ -154,14 +170,18 @@ foreach ( $year_posts as $ypid ) {
 }
 krsort( $years );
 
-$render_pager = static function ( $query, $param, $current, $filter_url ) {
+$label_destaque_tpl = $t( 'Em destaque · %s' );
+$label_consultar    = $t( 'Consultar' );
+$label_destaque_n   = $t( 'Destaque %d' );
+
+$render_pager = static function ( $query, $param, $current, $filter_url ) use ( $t ) {
 	$total = (int) $query->max_num_pages;
 	if ( $total <= 1 ) {
 		return;
 	}
-	echo '<nav class="ln-pager" aria-label="' . esc_attr__( 'Paginação', 'lilacs' ) . '">';
+	echo '<nav class="ln-pager" aria-label="' . esc_attr( $t( 'Paginação' ) ) . '">';
 	if ( $current > 1 ) {
-		echo '<a href="' . esc_url( $filter_url( array( $param => $current - 1 ) ) ) . '">' . esc_html__( 'Anterior', 'lilacs' ) . '</a>';
+		echo '<a href="' . esc_url( $filter_url( array( $param => $current - 1 ) ) ) . '">' . esc_html( $t( 'Anterior' ) ) . '</a>';
 	}
 	for ( $i = 1; $i <= $total; $i++ ) {
 		if ( $i === $current ) {
@@ -171,13 +191,13 @@ $render_pager = static function ( $query, $param, $current, $filter_url ) {
 		}
 	}
 	if ( $current < $total ) {
-		echo '<a href="' . esc_url( $filter_url( array( $param => $current + 1 ) ) ) . '">' . esc_html__( 'Próxima', 'lilacs' ) . '</a>';
+		echo '<a href="' . esc_url( $filter_url( array( $param => $current + 1 ) ) ) . '">' . esc_html( $t( 'Próxima' ) ) . '</a>';
 	}
 	echo '</nav>';
 };
 
 $render_item = static function ( $post_id, $external_block, $default_images ) use ( $list_url ) {
-	$meta  = function_exists( 'bireme_lilacs_noticia_link_meta' )
+	$meta = function_exists( 'bireme_lilacs_noticia_link_meta' )
 		? bireme_lilacs_noticia_link_meta( $post_id, $default_images )
 		: array(
 			'url'      => get_permalink( $post_id ),
@@ -229,43 +249,147 @@ $render_item = static function ( $post_id, $external_block, $default_images ) us
 			--line: #d5e2ed;
 			--pale: #edf5fc;
 			--orange: #ffae68;
+			--content: 1230px;
 			color: var(--ink);
 			background: #fff;
 			padding: 0 0 64px;
 			font-family: "Noto Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+			width: 100%;
+			max-width: none;
+			margin: 0;
 		}
 		.lilacs-noticias * { box-sizing: border-box; }
-		.ln-wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
-		.ln-crumb { color: var(--muted); font-size: .82rem; margin: 22px 0 8px; }
-		.ln-crumb a { color: var(--blue); text-decoration: none; }
-		.lilacs-noticias h1 { margin: 0 0 22px; font-size: clamp(2.2rem, 5vw, 3.6rem); letter-spacing: -.05em; line-height: 1.08; color: var(--navy); }
+		.ln-wrap {
+			width: min(var(--content), calc(100% - 40px));
+			margin: 0 auto;
+		}
+		.ln-hero-bleed {
+			width: 100%;
+			margin: 0;
+			padding: 0;
+		}
 		.ln-hero {
-			position: relative; overflow: hidden; isolation: isolate;
-			border-radius: 16px; min-height: 280px; color: #fff;
+			position: relative;
+			overflow: hidden;
+			isolation: isolate;
+			width: 100%;
+			min-height: clamp(300px, 34vw, 420px);
+			color: #fff;
 			background: linear-gradient(115deg, var(--navy) 36%, #105d8e);
-			display: grid; grid-template-columns: 1.1fr .9fr; gap: 0;
+			display: grid;
+			grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+			gap: 0;
+			border-radius: 0;
 		}
-		.ln-hero__copy { padding: 32px 36px; display: flex; flex-direction: column; justify-content: center; }
-		.ln-hero__copy small { color: #ffd4ae; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; font-size: .78rem; }
-		.ln-hero__copy h2 { margin: 8px 0 10px; font-size: clamp(1.5rem, 3.4vw, 2.4rem); line-height: 1.12; letter-spacing: -.03em; }
-		.ln-hero__copy p { margin: 0; max-width: 48ch; color: rgba(255,255,255,.9); }
+		.ln-hero::after {
+			content: "";
+			position: absolute;
+			z-index: 0;
+			right: -4%;
+			top: -28%;
+			width: min(340px, 38vw);
+			height: min(340px, 38vw);
+			border: 6px solid #f09b64;
+			border-left-color: rgba(158, 204, 233, .35);
+			border-bottom-color: rgba(158, 204, 233, .35);
+			border-radius: 50%;
+			box-shadow: 0 0 0 18px rgba(166, 210, 239, .16);
+			transform: rotate(-28deg);
+			pointer-events: none;
+		}
+		.ln-hero__copy {
+			position: relative;
+			z-index: 1;
+			padding: 40px max(24px, calc((100vw - var(--content)) / 2 + 24px)) 48px;
+			display: flex;
+			flex-direction: column;
+			justify-content: center;
+			max-width: none;
+		}
+		.ln-hero__copy small {
+			color: #ffd4ae;
+			font-weight: 800;
+			letter-spacing: .08em;
+			text-transform: uppercase;
+			font-size: .78rem;
+		}
+		.ln-hero__copy h2 {
+			margin: 8px 0 10px;
+			font-size: clamp(1.55rem, 3.2vw, 2.55rem);
+			line-height: 1.12;
+			letter-spacing: -.03em;
+			max-width: 28ch;
+		}
+		.ln-hero__copy p {
+			margin: 0;
+			max-width: 52ch;
+			color: rgba(255,255,255,.92);
+			font-size: 1rem;
+			line-height: 1.45;
+		}
 		.ln-hero__copy a {
-			display: inline-flex; align-items: center; margin-top: 14px; width: fit-content;
-			background: var(--orange); color: #2d2117; padding: 9px 14px; border-radius: 8px;
-			font-weight: 800; text-decoration: none;
+			display: inline-flex;
+			align-items: center;
+			margin-top: 16px;
+			width: fit-content;
+			background: var(--orange);
+			color: #2d2117;
+			padding: 10px 16px;
+			border-radius: 8px;
+			font-weight: 800;
+			text-decoration: none;
 		}
-		.ln-hero__media { position: relative; min-height: 240px; }
-		.ln-hero__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-		.ln-hero__dots { position: absolute; left: 36px; bottom: 16px; display: flex; gap: 6px; z-index: 2; }
+		.ln-hero__media {
+			position: relative;
+			z-index: 1;
+			min-height: 260px;
+		}
+		.ln-hero__media img {
+			position: absolute;
+			inset: 0;
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			display: block;
+		}
+		.ln-hero__dots {
+			position: absolute;
+			left: max(24px, calc((100vw - var(--content)) / 2 + 24px));
+			bottom: 18px;
+			display: flex;
+			gap: 6px;
+			z-index: 2;
+		}
 		.ln-hero__dots button {
-			width: 9px; height: 9px; border-radius: 999px; border: 0; padding: 0;
-			background: rgba(255,255,255,.45); cursor: pointer;
+			width: 9px;
+			height: 9px;
+			border-radius: 999px;
+			border: 0;
+			padding: 0;
+			background: rgba(255,255,255,.45);
+			cursor: pointer;
 		}
 		.ln-hero__dots button.is-on { background: #fff; }
-		.ln-layout { display: grid; grid-template-columns: minmax(0,1fr) 240px; gap: 36px; align-items: start; margin: 32px 0 0; }
-		.ln-feed h2 { margin: 0 0 12px; font-size: 1.45rem; letter-spacing: -.03em; color: var(--navy); }
+		.ln-layout {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) 240px;
+			gap: 36px;
+			align-items: start;
+			margin: 36px 0 0;
+		}
+		.ln-feed h2 {
+			margin: 0 0 12px;
+			font-size: 1.45rem;
+			letter-spacing: -.03em;
+			color: var(--navy);
+		}
 		.ln-feed section + section { margin-top: 30px; }
-		.ln-external { background: var(--pale); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
+		.ln-external {
+			background: var(--pale);
+			border: 1px solid var(--line);
+			border-radius: 14px;
+			padding: 18px 20px;
+		}
 		.ln-source { margin: 0 0 4px; font-size: .78rem; font-weight: 800; color: #244d6b; }
 		.ln-item { padding: 12px 0; border-bottom: 1px solid var(--line); }
 		.ln-item h3 { margin: 4px 0; font-size: 1.05rem; line-height: 1.3; }
@@ -273,76 +397,123 @@ $render_item = static function ( $post_id, $external_block, $default_images ) us
 		.ln-item h3 a:hover { text-decoration: underline; color: var(--blue); }
 		.ln-meta { margin: 0; color: var(--muted); font-size: .82rem; }
 		.ln-tag {
-			display: inline-block; margin-top: 8px; border-radius: 6px; background: #fff;
-			border: 1px solid var(--line); color: #124b73; padding: 3px 8px;
-			font-size: .74rem; font-weight: 700; text-decoration: none;
+			display: inline-block;
+			margin-top: 8px;
+			border-radius: 6px;
+			background: #fff;
+			border: 1px solid var(--line);
+			color: #124b73;
+			padding: 3px 8px;
+			font-size: .74rem;
+			font-weight: 700;
+			text-decoration: none;
 		}
 		.ln-external .ln-tag { background: #fff; }
 		.ln-pager { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
 		.ln-pager a, .ln-pager span {
-			display: inline-flex; min-width: 36px; height: 36px; align-items: center; justify-content: center;
-			padding: 0 10px; border-radius: 8px; border: 1px solid var(--line); background: #fff;
-			color: var(--navy); text-decoration: none; font-size: .84rem; font-weight: 700;
+			display: inline-flex;
+			min-width: 36px;
+			height: 36px;
+			align-items: center;
+			justify-content: center;
+			padding: 0 10px;
+			border-radius: 8px;
+			border: 1px solid var(--line);
+			background: #fff;
+			color: var(--navy);
+			text-decoration: none;
+			font-size: .84rem;
+			font-weight: 700;
 		}
-		.ln-pager span[aria-current="page"] { background: var(--navy); color: #fff; border-color: var(--navy); }
-		.ln-aside { border-left: 1px solid var(--line); padding-left: 18px; }
+		.ln-pager span[aria-current="page"] {
+			background: var(--navy);
+			color: #fff;
+			border-color: var(--navy);
+		}
+		.ln-aside {
+			border-left: 1px solid var(--line);
+			padding-left: 18px;
+		}
 		.ln-aside h2 { margin: 0 0 8px; font-size: 1.05rem; color: var(--navy); }
 		.ln-aside label { display: block; font-weight: 700; font-size: .84rem; margin: 12px 0 4px; }
 		.ln-aside select {
-			width: 100%; background: #fff; border: 1px solid #adc2d2; border-radius: 8px; padding: 8px; font: inherit; font-size: .84rem;
+			width: 100%;
+			background: #fff;
+			border: 1px solid #adc2d2;
+			border-radius: 8px;
+			padding: 8px;
+			font: inherit;
+			font-size: .84rem;
 		}
 		.ln-aside .ln-clear {
-			display: inline-block; margin-top: 10px; border: 0; background: none; padding: 0;
-			color: var(--blue); text-decoration: underline; font: inherit; font-size: .84rem; cursor: pointer;
+			display: inline-block;
+			margin-top: 10px;
+			border: 0;
+			background: none;
+			padding: 0;
+			color: var(--blue);
+			text-decoration: underline;
+			font: inherit;
+			font-size: .84rem;
+			cursor: pointer;
 		}
 		.ln-empty { padding: 12px 0; color: var(--muted); }
 		.ln-note { margin-top: 28px; color: var(--muted); font-size: .82rem; }
 		.ln-note a { color: var(--blue); }
-		@media (max-width: 860px) {
-			.ln-hero { grid-template-columns: 1fr; }
+		@media (max-width: 900px) {
+			.ln-hero { grid-template-columns: 1fr; min-height: 0; }
 			.ln-hero__media { min-height: 200px; }
+			.ln-hero__copy {
+				padding: 28px 20px 40px;
+			}
+			.ln-hero__dots { left: 20px; }
 			.ln-layout { grid-template-columns: 1fr; gap: 20px; }
-			.ln-aside { grid-row: 1; border-left: 0; border-bottom: 1px solid var(--line); padding: 0 0 14px; }
-			.ln-hero__copy { padding: 24px; }
+			.ln-aside {
+				grid-row: 1;
+				border-left: 0;
+				border-bottom: 1px solid var(--line);
+				padding: 0 0 14px;
+			}
 		}
 	</style>
 
-	<div class="ln-wrap">
-		<p class="ln-crumb">
-			<a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'Portal LILACS', 'lilacs' ); ?></a>
-			/ <?php esc_html_e( 'Notícias', 'lilacs' ); ?>
-		</p>
-		<h1><?php echo esc_html( $page_title ); ?></h1>
-
-		<?php if ( $destaque_ids ) : ?>
-			<section class="ln-hero" id="ln-hero" aria-roledescription="carousel" aria-label="<?php esc_attr_e( 'Notícias em destaque', 'lilacs' ); ?>">
-				<?php
-				$slides = array();
-				foreach ( $destaque_ids as $i => $did ) {
-					$meta = function_exists( 'bireme_lilacs_noticia_link_meta' )
-						? bireme_lilacs_noticia_link_meta( $did, $default_images )
-						: array( 'url' => get_permalink( $did ), 'external' => false, 'fonte' => '', 'thumb' => '' );
-					$thumb = $meta['thumb'] !== '' ? $meta['thumb'] : $default_images[ $i % count( $default_images ) ];
-					$cats  = get_the_category( $did );
-					$label = ( $cats && ! is_wp_error( $cats ) ) ? $cats[0]->name : __( 'Em destaque', 'lilacs' );
-					$excerpt = has_excerpt( $did ) ? get_the_excerpt( $did ) : wp_trim_words( wp_strip_all_tags( get_post_field( 'post_content', $did ) ), 22 );
-					$slides[] = array(
-						'title'   => get_the_title( $did ),
-						'url'     => $meta['url'],
-						'ext'     => $meta['external'],
-						'label'   => $label,
-						'excerpt' => $excerpt,
-						'thumb'   => $thumb,
-					);
-				}
-				$first = $slides[0];
-				?>
+	<?php if ( $destaque_ids ) : ?>
+		<?php
+		$slides = array();
+		foreach ( $destaque_ids as $i => $did ) {
+			$meta = function_exists( 'bireme_lilacs_noticia_link_meta' )
+				? bireme_lilacs_noticia_link_meta( $did, $default_images )
+				: array( 'url' => get_permalink( $did ), 'external' => false, 'fonte' => '', 'thumb' => '' );
+			$thumb = $meta['thumb'] !== '' ? $meta['thumb'] : $default_images[ $i % count( $default_images ) ];
+			$cats  = get_the_category( $did );
+			$label = ( $cats && ! is_wp_error( $cats ) ) ? $cats[0]->name : $t( 'Em destaque' );
+			$slides[] = array(
+				'title'   => get_the_title( $did ),
+				'url'     => $meta['url'],
+				'ext'     => (bool) $meta['external'],
+				'label'   => $label,
+				'excerpt' => $clean_excerpt( $did ),
+				'thumb'   => $thumb,
+			);
+		}
+		$first = $slides[0];
+		?>
+		<section
+			class="ln-hero-bleed"
+			aria-roledescription="carousel"
+			aria-label="<?php echo esc_attr( $t( 'Notícias em destaque' ) ); ?>"
+		>
+			<div
+				class="ln-hero"
+				id="ln-hero"
+				data-label-tpl="<?php echo esc_attr( $label_destaque_tpl ); ?>"
+			>
 				<div class="ln-hero__copy">
-					<small data-hero-label><?php echo esc_html( sprintf( __( 'Em destaque · %s', 'lilacs' ), $first['label'] ) ); ?></small>
+					<small data-hero-label><?php echo esc_html( sprintf( $label_destaque_tpl, $first['label'] ) ); ?></small>
 					<h2 data-hero-title><?php echo esc_html( $first['title'] ); ?></h2>
 					<p data-hero-excerpt><?php echo esc_html( $first['excerpt'] ); ?></p>
 					<a data-hero-cta href="<?php echo esc_url( $first['url'] ); ?>"<?php echo ! empty( $first['ext'] ) ? ' target="_blank" rel="noopener noreferrer"' : ''; ?>>
-						<?php esc_html_e( 'Consultar', 'lilacs' ); ?> ↗
+						<?php echo esc_html( $label_consultar ); ?> ↗
 					</a>
 				</div>
 				<div class="ln-hero__media">
@@ -351,14 +522,21 @@ $render_item = static function ( $post_id, $external_block, $default_images ) us
 				<?php if ( count( $slides ) > 1 ) : ?>
 					<div class="ln-hero__dots" role="tablist">
 						<?php foreach ( $slides as $si => $_slide ) : ?>
-							<button type="button" class="<?php echo $si === 0 ? 'is-on' : ''; ?>" aria-label="<?php echo esc_attr( sprintf( __( 'Destaque %d', 'lilacs' ), $si + 1 ) ); ?>" data-slide="<?php echo esc_attr( (string) $si ); ?>"></button>
+							<button
+								type="button"
+								class="<?php echo $si === 0 ? 'is-on' : ''; ?>"
+								aria-label="<?php echo esc_attr( sprintf( $label_destaque_n, $si + 1 ) ); ?>"
+								data-slide="<?php echo esc_attr( (string) $si ); ?>"
+							></button>
 						<?php endforeach; ?>
 					</div>
-					<script type="application/json" id="ln-hero-data"><?php echo wp_json_encode( $slides ); ?></script>
+					<script type="application/json" id="ln-hero-data"><?php echo wp_json_encode( $slides, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP ); ?></script>
 				<?php endif; ?>
-			</section>
-		<?php endif; ?>
+			</div>
+		</section>
+	<?php endif; ?>
 
+	<div class="ln-wrap">
 		<div class="ln-layout">
 			<div class="ln-feed">
 				<section aria-labelledby="ln-of-title">
@@ -373,7 +551,7 @@ $render_item = static function ( $post_id, $external_block, $default_images ) us
 						$render_pager( $portal_q, 'of_page', $of_page, $filter_url );
 						?>
 					<?php else : ?>
-						<p class="ln-empty"><?php esc_html_e( 'Nenhuma publicação do portal para este recorte.', 'lilacs' ); ?></p>
+						<p class="ln-empty"><?php echo esc_html( $t( 'Nenhuma publicação do portal para este recorte.' ) ); ?></p>
 					<?php endif; ?>
 				</section>
 
@@ -389,42 +567,39 @@ $render_item = static function ( $post_id, $external_block, $default_images ) us
 						$render_pager( $ex_q, 'ex_page', $ex_page, $filter_url );
 						?>
 					<?php else : ?>
-						<p class="ln-empty"><?php esc_html_e( 'Nenhuma notícia de outros canais para este recorte.', 'lilacs' ); ?></p>
+						<p class="ln-empty"><?php echo esc_html( $t( 'Nenhuma notícia de outros canais para este recorte.' ) ); ?></p>
 					<?php endif; ?>
 				</section>
 			</div>
 
 			<aside class="ln-aside">
-				<h2><?php esc_html_e( 'Explorar o arquivo', 'lilacs' ); ?></h2>
+				<h2><?php echo esc_html( $t( 'Explorar o arquivo' ) ); ?></h2>
 				<form method="get" action="<?php echo esc_url( $list_url ); ?>">
-					<label for="ln-tema"><?php esc_html_e( 'Tema', 'lilacs' ); ?></label>
+					<label for="ln-tema"><?php echo esc_html( $t( 'Tema' ) ); ?></label>
 					<select id="ln-tema" name="tema" onchange="this.form.submit()">
-						<option value=""><?php esc_html_e( 'Todos os temas', 'lilacs' ); ?></option>
+						<option value=""><?php echo esc_html( $t( 'Todos os temas' ) ); ?></option>
 						<?php foreach ( $categories as $cat ) : ?>
 							<option value="<?php echo esc_attr( $cat->slug ); ?>" <?php selected( $tema, $cat->slug ); ?>><?php echo esc_html( $cat->name ); ?></option>
 						<?php endforeach; ?>
 					</select>
 
-					<label for="ln-ano"><?php esc_html_e( 'Ano de publicação', 'lilacs' ); ?></label>
+					<label for="ln-ano"><?php echo esc_html( $t( 'Ano de publicação' ) ); ?></label>
 					<select id="ln-ano" name="ano" onchange="this.form.submit()">
-						<option value=""><?php esc_html_e( 'Todos os anos', 'lilacs' ); ?></option>
+						<option value=""><?php echo esc_html( $t( 'Todos os anos' ) ); ?></option>
 						<?php foreach ( array_keys( $years ) as $y ) : ?>
 							<option value="<?php echo esc_attr( $y ); ?>" <?php selected( $ano, $y ); ?>><?php echo esc_html( $y ); ?></option>
 						<?php endforeach; ?>
 					</select>
 
 					<?php if ( $tema !== '' || $ano !== '' ) : ?>
-						<a class="ln-clear" href="<?php echo esc_url( $list_url ); ?>"><?php esc_html_e( 'Limpar filtros', 'lilacs' ); ?></a>
+						<a class="ln-clear" href="<?php echo esc_url( $list_url ); ?>"><?php echo esc_html( $t( 'Limpar filtros' ) ); ?></a>
 					<?php endif; ?>
 				</form>
-				<p class="ln-note" style="margin-top:16px;">
-					<?php esc_html_e( 'A taxonomia definitiva de temas ainda pode ser ajustada. Por enquanto usamos as categorias dos posts.', 'lilacs' ); ?>
-				</p>
 			</aside>
 		</div>
 
 		<p class="ln-note">
-			<a href="https://red.bvsalud.org/categoria/lilacs/" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Canal LILACS na Rede BVS', 'lilacs' ); ?> ↗</a>
+			<a href="https://red.bvsalud.org/categoria/lilacs/" target="_blank" rel="noopener noreferrer"><?php echo esc_html( $t( 'Canal LILACS na Rede BVS' ) ); ?> ↗</a>
 		</p>
 	</div>
 
@@ -437,6 +612,8 @@ $render_item = static function ( $post_id, $external_block, $default_images ) us
 		if (!slides.length) return;
 		var i = 0;
 		var root = document.getElementById('ln-hero');
+		if (!root) return;
+		var labelTpl = root.getAttribute('data-label-tpl') || 'Em destaque · %s';
 		var label = root.querySelector('[data-hero-label]');
 		var title = root.querySelector('[data-hero-title]');
 		var excerpt = root.querySelector('[data-hero-excerpt]');
@@ -446,7 +623,7 @@ $render_item = static function ( $post_id, $external_block, $default_images ) us
 		function show(n) {
 			i = (n + slides.length) % slides.length;
 			var s = slides[i];
-			if (label) label.textContent = 'Em destaque · ' + (s.label || '');
+			if (label) label.textContent = labelTpl.replace('%s', s.label || '');
 			if (title) title.textContent = s.title || '';
 			if (excerpt) excerpt.textContent = s.excerpt || '';
 			if (cta) {
