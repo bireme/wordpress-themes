@@ -2234,6 +2234,155 @@ function bireme_lilacs_rest_ufaq_straight_quotes( $response, $post, $request ) {
 add_filter( 'rest_prepare_ufaq', 'bireme_lilacs_rest_ufaq_straight_quotes', 999, 3 );
 
 /**
+ * URL da página Notícias LILACS (template page-lilacs-noticias.php).
+ */
+function bireme_lilacs_noticias_list_url() {
+	$pages = get_posts(
+		array(
+			'post_type'      => 'page',
+			'post_status'    => 'publish',
+			'posts_per_page' => 1,
+			'meta_key'       => '_wp_page_template',
+			'meta_value'     => 'page-lilacs-noticias.php',
+			'fields'         => 'ids',
+		)
+	);
+	if ( ! empty( $pages[0] ) ) {
+		return get_permalink( $pages[0] );
+	}
+	$page = get_page_by_path( 'noticias' );
+	if ( $page ) {
+		return get_permalink( $page );
+	}
+	return home_url( '/noticias/' );
+}
+
+/**
+ * Link e metadados de um post de notícia (interno ou canal externo).
+ *
+ * @return array{url:string,external:bool,fonte:string,thumb:string}
+ */
+function bireme_lilacs_noticia_link_meta( $post_id = 0, $defaults = array() ) {
+	$post_id = $post_id ? (int) $post_id : (int) get_the_ID();
+	$custom  = trim( (string) get_post_meta( $post_id, '_links_to', true ) );
+	if ( $custom === '' && function_exists( 'get_field' ) ) {
+		$custom = trim( (string) get_field( 'url_externa', $post_id ) );
+	}
+	$home_host = (string) parse_url( home_url(), PHP_URL_HOST );
+	$ext_host  = $custom !== '' ? (string) parse_url( $custom, PHP_URL_HOST ) : '';
+	$external  = ( $custom !== '' && $ext_host !== '' && strcasecmp( $ext_host, $home_host ) !== 0 );
+	$url       = $external ? $custom : get_permalink( $post_id );
+
+	$fonte = '';
+	if ( function_exists( 'get_field' ) ) {
+		$fonte = trim( (string) get_field( 'fonte_canal', $post_id ) );
+	}
+	if ( $fonte === '' ) {
+		$fonte = trim( (string) get_post_meta( $post_id, 'fonte_canal', true ) );
+	}
+	if ( $fonte === '' && $external && $ext_host !== '' ) {
+		$fonte = preg_replace( '/^www\./i', '', $ext_host );
+	}
+	if ( $fonte === '' ) {
+		$fonte = __( 'Portal LILACS', 'lilacs' );
+	}
+
+	$thumb = get_the_post_thumbnail_url( $post_id, 'large' );
+	if ( ! $thumb && $defaults ) {
+		$thumb = $defaults[ $post_id % count( $defaults ) ];
+	}
+
+	return array(
+		'url'      => $url ? (string) $url : get_permalink( $post_id ),
+		'external' => $external,
+		'fonte'    => $fonte,
+		'thumb'    => $thumb ? (string) $thumb : '',
+	);
+}
+
+/**
+ * Query de notícias do portal ou de outros canais.
+ *
+ * @param string $scope 'portal'|'externas'
+ */
+function bireme_lilacs_noticias_query( $scope = 'portal', $args = array() ) {
+	$defaults = array(
+		'posts_per_page' => 5,
+		'paged'          => 1,
+		'ano'            => '',
+		'tema'           => '',
+		'lang'           => '',
+	);
+	$args     = wp_parse_args( $args, $defaults );
+	$query    = array(
+		'post_type'           => 'post',
+		'post_status'         => 'publish',
+		'posts_per_page'      => max( 1, (int) $args['posts_per_page'] ),
+		'paged'               => max( 1, (int) $args['paged'] ),
+		'ignore_sticky_posts' => true,
+		'orderby'             => 'date',
+		'order'               => 'DESC',
+	);
+	if ( $args['lang'] !== '' ) {
+		$query['lang'] = $args['lang'];
+	}
+	if ( $args['tema'] !== '' ) {
+		$query['category_name'] = sanitize_title( $args['tema'] );
+	}
+	if ( preg_match( '/^\d{4}$/', (string) $args['ano'] ) ) {
+		$query['year'] = (int) $args['ano'];
+	}
+
+	$meta_query = array();
+	if ( $scope === 'externas' ) {
+		$meta_query[] = array(
+			'relation' => 'OR',
+			array(
+				'key'     => '_links_to',
+				'value'   => 'http',
+				'compare' => 'LIKE',
+			),
+			array(
+				'key'     => 'url_externa',
+				'value'   => 'http',
+				'compare' => 'LIKE',
+			),
+		);
+	} else {
+		$meta_query[] = array(
+			'relation' => 'AND',
+			array(
+				'relation' => 'OR',
+				array(
+					'key'     => '_links_to',
+					'compare' => 'NOT EXISTS',
+				),
+				array(
+					'key'     => '_links_to',
+					'value'   => '',
+					'compare' => '=',
+				),
+			),
+			array(
+				'relation' => 'OR',
+				array(
+					'key'     => 'url_externa',
+					'compare' => 'NOT EXISTS',
+				),
+				array(
+					'key'     => 'url_externa',
+					'value'   => '',
+					'compare' => '=',
+				),
+			),
+		);
+	}
+	$query['meta_query'] = $meta_query;
+
+	return new WP_Query( $query );
+}
+
+/**
  * Walker pra aplicar classes iguais:
  * - UL raiz: lf-list
  * - Submenu: lf-list lf-list--sub

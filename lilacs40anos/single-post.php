@@ -14,15 +14,9 @@ get_header();
  * ============================================================
  */
 
-// Tenta obter a página "blog" traduzida (se você tiver uma página criada com esse slug)
-$blog_page = function_exists('pll_get_post') ? pll_get_post(get_option('page_for_posts')) : null;
-
-if ($blog_page) {
-    $blog_url = '/blog';
-} else {
-    // fallback para o arquivo de posts traduzido
-    $blog_url = '/blog';
-}
+$blog_url = function_exists( 'bireme_lilacs_noticias_list_url' )
+	? bireme_lilacs_noticias_list_url()
+	: home_url( '/noticias/' );
 
 ?>
 <style>
