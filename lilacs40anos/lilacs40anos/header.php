@@ -576,6 +576,11 @@ body.sidebar-open {
   }
 }
 
+/* Notícias: sem breadcrumb — o slide ocupa o topo do conteúdo */
+body.page-template-page-lilacs-noticias-php .lilacs-site-breadcrumb {
+  display: none !important;
+}
+
 /* ====== BREADCRUMB GLOBAL ====== */
 .lilacs-site-breadcrumb {
   background:#fff;

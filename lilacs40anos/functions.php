@@ -1338,12 +1338,27 @@ function bireme_breadcrumb() {
 /**
  * Renderiza a barra global de breadcrumb abaixo do menu.
  */
+/**
+ * Página Notícias (template LILACS Notícias).
+ */
+function bireme_lilacs_is_noticias_page() {
+	if ( is_page_template( 'page-lilacs-noticias.php' ) ) {
+		return true;
+	}
+	$page_id = (int) get_queried_object_id();
+	if ( $page_id <= 0 ) {
+		return false;
+	}
+	$slug = (string) get_page_template_slug( $page_id );
+	return $slug === 'page-lilacs-noticias.php';
+}
+
 function bireme_render_site_breadcrumb() {
     if ( is_admin() || bireme_is_site_home() || wp_doing_ajax() ) {
         return;
     }
-    // Página Notícias: layout próprio (sem breadcrumb/título global).
-    if ( is_page_template( 'page-lilacs-noticias.php' ) ) {
+    // Página Notícias: começa direto no slide (sem breadcrumb).
+    if ( function_exists( 'bireme_lilacs_is_noticias_page' ) && bireme_lilacs_is_noticias_page() ) {
         return;
     }
 

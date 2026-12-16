@@ -265,6 +265,7 @@ $render_item = static function ( $post_id, $external_block, $default_images ) us
 		}
 		.ln-hero-bleed {
 			width: 100%;
+			max-width: none;
 			margin: 0;
 			padding: 0;
 		}
@@ -273,22 +274,26 @@ $render_item = static function ( $post_id, $external_block, $default_images ) us
 			overflow: hidden;
 			isolation: isolate;
 			width: 100%;
-			min-height: clamp(300px, 34vw, 420px);
+			min-height: clamp(320px, 38vw, 440px);
 			color: #fff;
-			background: linear-gradient(115deg, var(--navy) 36%, #105d8e);
-			display: grid;
-			grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
-			gap: 0;
+			background-color: var(--navy);
+			background-image:
+				linear-gradient(115deg, rgba(9,45,80,.96) 32%, rgba(16,93,142,.78) 62%, rgba(9,45,80,.55) 100%),
+				var(--ln-hero-bg, none);
+			background-size: cover;
+			background-position: center right;
+			background-repeat: no-repeat;
 			border-radius: 0;
+			display: block;
 		}
 		.ln-hero::after {
 			content: "";
 			position: absolute;
 			z-index: 0;
-			right: -4%;
-			top: -28%;
-			width: min(340px, 38vw);
-			height: min(340px, 38vw);
+			right: -3%;
+			top: -30%;
+			width: min(360px, 42vw);
+			height: min(360px, 42vw);
 			border: 6px solid #f09b64;
 			border-left-color: rgba(158, 204, 233, .35);
 			border-bottom-color: rgba(158, 204, 233, .35);
@@ -300,11 +305,14 @@ $render_item = static function ( $post_id, $external_block, $default_images ) us
 		.ln-hero__copy {
 			position: relative;
 			z-index: 1;
-			padding: 40px max(24px, calc((100vw - var(--content)) / 2 + 24px)) 48px;
+			width: min(var(--content), calc(100% - 40px));
+			margin: 0 auto;
+			padding: 48px 0 56px;
 			display: flex;
 			flex-direction: column;
 			justify-content: center;
-			max-width: none;
+			min-height: clamp(320px, 38vw, 440px);
+			box-sizing: border-box;
 		}
 		.ln-hero__copy small {
 			color: #ffd4ae;
@@ -314,23 +322,23 @@ $render_item = static function ( $post_id, $external_block, $default_images ) us
 			font-size: .78rem;
 		}
 		.ln-hero__copy h2 {
-			margin: 8px 0 10px;
-			font-size: clamp(1.55rem, 3.2vw, 2.55rem);
+			margin: 10px 0 12px;
+			font-size: clamp(1.7rem, 3.6vw, 2.75rem);
 			line-height: 1.12;
-			letter-spacing: -.03em;
-			max-width: 28ch;
+			letter-spacing: -.04em;
+			max-width: 22ch;
 		}
 		.ln-hero__copy p {
 			margin: 0;
-			max-width: 52ch;
+			max-width: 54ch;
 			color: rgba(255,255,255,.92);
-			font-size: 1rem;
-			line-height: 1.45;
+			font-size: 1.05rem;
+			line-height: 1.5;
 		}
 		.ln-hero__copy a {
 			display: inline-flex;
 			align-items: center;
-			margin-top: 16px;
+			margin-top: 18px;
 			width: fit-content;
 			background: var(--orange);
 			color: #2d2117;
@@ -339,23 +347,11 @@ $render_item = static function ( $post_id, $external_block, $default_images ) us
 			font-weight: 800;
 			text-decoration: none;
 		}
-		.ln-hero__media {
-			position: relative;
-			z-index: 1;
-			min-height: 260px;
-		}
-		.ln-hero__media img {
-			position: absolute;
-			inset: 0;
-			width: 100%;
-			height: 100%;
-			object-fit: cover;
-			display: block;
-		}
+		.ln-hero__media { display: none; }
 		.ln-hero__dots {
 			position: absolute;
-			left: max(24px, calc((100vw - var(--content)) / 2 + 24px));
-			bottom: 18px;
+			left: max(20px, calc((100vw - var(--content)) / 2));
+			bottom: 20px;
 			display: flex;
 			gap: 6px;
 			z-index: 2;
@@ -461,11 +457,9 @@ $render_item = static function ( $post_id, $external_block, $default_images ) us
 		.ln-note { margin-top: 28px; color: var(--muted); font-size: .82rem; }
 		.ln-note a { color: var(--blue); }
 		@media (max-width: 900px) {
-			.ln-hero { grid-template-columns: 1fr; min-height: 0; }
-			.ln-hero__media { min-height: 200px; }
-			.ln-hero__copy {
-				padding: 28px 20px 40px;
-			}
+			.ln-hero,
+			.ln-hero__copy { min-height: 300px; }
+			.ln-hero__copy { padding: 32px 0 48px; }
 			.ln-hero__dots { left: 20px; }
 			.ln-layout { grid-template-columns: 1fr; gap: 20px; }
 			.ln-aside {
@@ -507,6 +501,7 @@ $render_item = static function ( $post_id, $external_block, $default_images ) us
 				class="ln-hero"
 				id="ln-hero"
 				data-label-tpl="<?php echo esc_attr( $label_destaque_tpl ); ?>"
+				style="--ln-hero-bg: url('<?php echo esc_url( $first['thumb'] ); ?>');"
 			>
 				<div class="ln-hero__copy">
 					<small data-hero-label><?php echo esc_html( sprintf( $label_destaque_tpl, $first['label'] ) ); ?></small>
@@ -515,9 +510,6 @@ $render_item = static function ( $post_id, $external_block, $default_images ) us
 					<a data-hero-cta href="<?php echo esc_url( $first['url'] ); ?>"<?php echo ! empty( $first['ext'] ) ? ' target="_blank" rel="noopener noreferrer"' : ''; ?>>
 						<?php echo esc_html( $label_consultar ); ?> ↗
 					</a>
-				</div>
-				<div class="ln-hero__media">
-					<img data-hero-img src="<?php echo esc_url( $first['thumb'] ); ?>" alt="" />
 				</div>
 				<?php if ( count( $slides ) > 1 ) : ?>
 					<div class="ln-hero__dots" role="tablist">
@@ -618,7 +610,6 @@ $render_item = static function ( $post_id, $external_block, $default_images ) us
 		var title = root.querySelector('[data-hero-title]');
 		var excerpt = root.querySelector('[data-hero-excerpt]');
 		var cta = root.querySelector('[data-hero-cta]');
-		var img = root.querySelector('[data-hero-img]');
 		var dots = root.querySelectorAll('[data-slide]');
 		function show(n) {
 			i = (n + slides.length) % slides.length;
@@ -631,7 +622,9 @@ $render_item = static function ( $post_id, $external_block, $default_images ) us
 				if (s.ext) { cta.setAttribute('target', '_blank'); cta.setAttribute('rel', 'noopener noreferrer'); }
 				else { cta.removeAttribute('target'); cta.removeAttribute('rel'); }
 			}
-			if (img) img.src = s.thumb || '';
+			if (s.thumb) {
+				root.style.setProperty('--ln-hero-bg', "url('" + String(s.thumb).replace(/'/g, "\\'") + "')");
+			}
 			dots.forEach(function (d) { d.classList.toggle('is-on', Number(d.getAttribute('data-slide')) === i); });
 		}
 		dots.forEach(function (d) {
