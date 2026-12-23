@@ -97,6 +97,10 @@ require_once get_template_directory() . '/includes/functions-shortcodes.php';
 
 require_once get_template_directory() . '/includes/functions-sitemap.php';
 
+//Página "Pandemia e humanidades" (seções em ACF Flexible Content)
+require_once get_template_directory() . '/includes/functions-pandemia-humanidades.php';
+require_once get_template_directory() . '/includes/functions-pesquisas.php';
+
 //polylang
 add_action('init', function() {
     if (!function_exists('pll_register_string')) {
